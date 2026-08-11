@@ -1,0 +1,1801 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bitebyay – Admin Dashboard</title>
+
+  <!-- FONT & ICON (disamakan dengan tema index.html) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+  <!-- TEMA UTAMA BITEBYAY (variabel warna & font Nunito/Pacifico) -->
+  <link rel="stylesheet" href="style.css">
+
+  <!-- CHART JS -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Nunito', sans-serif;
+      background: #efefef;
+      color: var(--text-color);
+    }
+
+    /* ===== LAYOUT ===== */
+    .admin-layout {
+      display: flex;
+      min-height: 100vh;
+      padding: 20px;
+      gap: 20px;
+    }
+
+    /* ===== SIDEBAR ===== */
+    .sidebar {
+      width: 260px;
+      background: var(--primary-color);
+      border-radius: 16px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .logo {
+      font-family: 'Pacifico', cursive;
+      font-size: 30px;
+      color: white;
+      text-align: center;
+      margin-bottom: 22px;
+      letter-spacing: 1px;
+    }
+
+    .back-to-shop {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: white;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 20px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.25);
+      opacity: 0.9;
+    }
+    .back-to-shop:hover { opacity: 1; text-decoration: underline; }
+
+    .menu {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      flex: 1;
+    }
+
+    .menu li {
+      background: white;
+      color: var(--text-color);
+      padding: 14px 18px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .menu li i { width: 18px; text-align: center; color: var(--primary-color); }
+    .menu li.active i { color: white; }
+
+    .menu li:hover { background: #fbe3e8; }
+    .menu li.active { background: var(--button-color); color: white; }
+
+    .logout {
+      border: none;
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--button-color);
+      color: white;
+      cursor: pointer;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .logout:hover { opacity: 0.9; }
+
+    /* ===== CONTENT ===== */
+    .content {
+      flex: 1;
+      background: #fff;
+      border-radius: 20px;
+      padding: 30px;
+    }
+
+    .page { display: none; }
+    .page.active { display: block; }
+
+    h1 { font-size: 26px; margin-bottom: 20px; color: var(--secondary); font-weight: 700; }
+
+    /* ===== DASHBOARD ===== */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .stat-card {
+      background: #fff0f5;
+      border: 1px solid #f2c6d2;
+      border-radius: 16px;
+      padding: 22px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    }
+
+    .stat-card h2 { margin: 0; color: var(--primary-color); }
+
+    .charts {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 20px;
+    }
+
+    .chart-box {
+      background: #fff0f5;
+      border: 1px solid #f2c6d2;
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    /* ===== TABLE ===== */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    th, td {
+      padding: 14px;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    th { background: #f2d7dd; color: var(--text-color); }
+    tr:nth-child(even) { background: #fff5f7; }
+
+    .status.waiting { color: #b3781a; font-weight: 600; }
+    .status.process { color: var(--secondary); font-weight: 600; }
+    .status.done { color: #1f7a4c; font-weight: 600; }
+
+
+    .top-action {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .btn {
+      background: white;
+      border: 1px solid var(--primary-color);
+      color: var(--text-color);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .btn:hover { background: #fbe3e8; }
+
+    /* ===== ALERT DASHBOARD ===== */
+.alerts {
+  margin-top: 12px;
+  display: grid;
+  gap: 12px;
+}
+
+.alert {
+  padding: 14px 18px;
+  border-radius: 12px;
+  font-weight: 500;
+}
+
+.alert.warning {
+  background: #ffe6c2;
+  color: #8a5a00;
+}
+
+.alert.info {
+  background: #f4dde2;
+  color: var(--primary-color);
+}
+
+.alert.success {
+  background: #cdf0dc;
+  color: #1f6b3f;
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  #printArea, #printArea * {
+    visibility: visible;
+  }
+
+  #printArea {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+  }
+
+  button {
+    display: none;
+  }
+}
+
+.form-card {
+  background: white;
+  padding: 28px;
+  border-radius: 18px;
+  max-width: 900px;
+  border: 1px solid #f2c6d2;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.form-group label {
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: var(--text-color);
+}
+
+.form-group.full {
+  grid-column: span 2;
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid #e3b4b8;
+  font-family: inherit;
+}
+
+.form-group textarea {
+  resize: none;
+}
+
+.form-actions {
+  margin-top: 24px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.btn-primary {
+  background: var(--button-color);
+  color: white;
+  border: none;
+}
+
+.btn-primary:hover {
+  opacity: 0.9;
+}
+
+.img-thumb, .img-add {
+  width:80px;
+  height:80px;
+  border-radius:12px;
+  background:#f4dde2;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  font-size:20px;
+}
+
+.img-add {
+  background:#fbe3e8;
+  font-weight:600;
+  color: var(--primary-color);
+}
+
+.btn-danger {
+  background:#c8425a;
+  color:white;
+  border:none;
+}
+
+
+  </style>
+</head>
+<body>
+
+<div class="admin-layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">Bitebyay</div>
+    <a href="index.html" class="back-to-shop"><i class="fa-solid fa-arrow-left"></i> Kembali ke Toko</a>
+    <ul class="menu">
+      <li class="active" data-page="dashboard"><i class="fa-solid fa-gauge"></i> Dashboard</li>
+      <li data-page="product"><i class="fa-solid fa-cookie-bite"></i> Produk</li>
+      <li data-page="order"><i class="fa-solid fa-receipt"></i> Pesanan</li>
+      <li data-page="customer"><i class="fa-solid fa-users"></i> Pelanggan</li>
+      <li data-page="report"><i class="fa-solid fa-chart-line"></i> Laporan</li>
+    </ul>
+    <button class="logout" onclick="alert('Logout berhasil')"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+  </aside>
+
+  <!-- CONTENT -->
+  <main class="content">
+    <!-- DASHBOARD -->
+    <section id="dashboard" class="page active">
+      <h1>Dashboard</h1>
+      <div class="stats">
+        <div class="stat-card" onclick="showPage('report')"><h2>Rp 12.500.000</h2><p>Pemasukan</p></div>
+        <div class="stat-card" onclick="showPage('order')"><h2>32</h2><p>Pesanan</p></div>
+        <div class="stat-card" onclick="showPage('product')"><h2>5</h2><p>Stok Menipis</p></div>
+        <div class="stat-card" onclick="showPage('customer')"><h2>18</h2><p>Pelanggan</p></div>
+      </div>
+    <div class="charts">
+      <div class="chart-box">
+        <h3>Penjualan Harian</h3>
+        <canvas id="dailySalesChart"></canvas>
+      </div>
+      <div class="chart-box">
+        <h3>Penjualan Bulanan</h3>
+        <canvas id="monthlySalesChart"></canvas>
+      </div>
+    </div>
+
+    <!-- PESANAN TERBARU -->
+<h2 style="margin-top:30px">Pesanan Terbaru</h2>
+<table>
+  <tr>
+    <th>Nama Pelanggan</th>
+    <th>Produk</th>
+    <th>Total Harga</th>
+    <th>Status</th>
+    <th>Aksi</th>
+  </tr>
+  <tr>
+    <td>Ani</td>
+    <td>Tiramisu</td>
+    <td>Rp 45.000</td>
+    <td class="status ready">Selesai</td>
+    <td>
+  <button class="btn" onclick="openDashboardDetail(0)">Detail</button>
+  </td>
+
+  </tr>
+  <tr>
+    <td>Siti</td>
+    <td>Mochi</td>
+    <td>Rp 25.000</td>
+    <td class="status low">Diproses</td>
+    <td>
+     <button class="btn" onclick="openDashboardDetail(1)">Detail</button>
+    </td>
+
+
+  </tr>
+  <tr>
+    <td>Rina</td>
+    <td>Cookies</td>
+    <td>Rp 15.000</td>
+    <td class="status out">Menunggu</td>
+    <td>
+  <button class="btn" onclick="openDashboardDetail(2)">Detail</button>
+</td>
+
+  </tr>
+</table>
+
+
+
+<!-- MODAL DETAIL DASHBOARD -->
+
+<div id="dashboardDetail" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.4)">
+  <div style="background:white; width:520px; margin:80px auto; padding:24px; border-radius:18px">
+
+    <h2 id="dashTitle"></h2>
+
+    <p><b>Nama:</b> <span id="dashNama"></span></p>
+    <p><b>Alamat:</b> <span id="dashAlamat"></span></p>
+    <p><b>No HP:</b> <span id="dashHp"></span></p>
+    <p><b>Produk:</b> <span id="dashProduk"></span></p>
+    <p><b>Total:</b> <span id="dashTotal"></span></p>
+    <p><b>Status:</b> <span id="dashStatus"></span></p>
+
+    <div style="margin-top:20px; display:flex; gap:10px">
+      <button class="btn" onclick="goToOrder()">Kelola Pesanan</button>
+      <button class="btn" onclick="closeDashboardDetail()">Tutup</button>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- NOTIFIKASI -->
+<h2 style="margin-top:30px">Notifikasi</h2>
+<div class="alerts">
+  <div class="alert warning">⚠️ Stok Tiramisu hampir habis</div>
+  <div class="alert info">⏳ 3 pesanan belum diproses</div>
+  <div class="alert success">💰 Pembayaran baru masuk Rp 150.000</div>
+</div>
+
+    </section>
+
+    <!-- PRODUK -->
+    <section id="product" class="page">
+      <h1>Kelola Produk</h1>
+      <button class="btn" onclick="showPage('add-product')">
+  + Tambah Produk
+</button>
+      <h1>Daftar Produk</h1>
+
+
+<table id="productTable">
+  <thead>
+    <tr>
+      <th>Nama Produk</th>
+      <th>Kategori</th>
+      <th>Harga</th>
+      <th>Stok</th>
+      <th>Varian Rasa</th>
+      <th>Status</th>
+      <th>Aksi</th>
+    </tr>
+  </thead>
+  <tbody></tbody>
+</table>
+
+
+    </section>
+
+<!-- TAMBAH PRODUK -->
+<section id="add-product" class="page">
+  <h1>Tambah Produk</h1>
+  <p style="margin-bottom:20px;font-weight:500">
+    Dashboard > Produk > Tambah Produk
+  </p>
+
+  <div class="form-card">
+
+    <div class="form-grid">
+
+      <div class="form-group">
+        <label>Nama Produk</label>
+        <input id="pName" placeholder="Contoh: Kue Ulang Tahun Coklat">
+      </div>
+
+      <div class="form-group">
+        <label>Kategori Produk</label>
+        <select id="pCategory">
+          <option value="">Pilih Kategori</option>
+          <option>Kue Ulang Tahun</option>
+          <option>Kue Kering</option>
+          <option>Cupcake</option>
+          <option>Dessert Box</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Harga (Rp)</label>
+        <input type="number" id="pPrice">
+      </div>
+
+      <div class="form-group">
+        <label>Stok Awal</label>
+        <input type="number" id="pStock">
+      </div>
+
+           <!-- VARIAN RASA -->
+
+<div class="form-group full">
+  <label>Varian Rasa</label>
+
+  <div style="display:flex; gap:16px; flex-wrap:wrap">
+    <label><input type="checkbox" name="variant" value="Coklat"> Coklat</label>
+    <label><input type="checkbox" name="variant" value="Keju"> Keju</label>
+    <label><input type="checkbox" name="variant" value="Susu"> Susu</label>
+    <label><input type="checkbox" name="variant" value="Matcha"> Matcha</label>
+    <label><input type="checkbox" name="variant" value="Tiramisu"> Tiramisu</label>
+  </div>
+</div>
+
+  <!-- bedaA -->
+
+      <div class="form-group full">
+        <label>Deskripsi Produk</label>
+        <textarea id="pDesc" placeholder="Bahan, ukuran, cocok untuk acara apa"></textarea>
+      </div>
+
+      <div class="form-group full">
+        <label>Foto Produk</label>
+        <input type="file" multiple>
+      </div>
+
+      <div class="form-group">
+        <label>Status Produk</label>
+        <div>
+          <input type="radio" name="status" checked> Aktif
+          <input type="radio" name="status" style="margin-left:12px"> Nonaktif
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Label Produk</label>
+        <div>
+          <input type="checkbox"> Baru
+          <input type="checkbox" style="margin-left:10px"> Terlaris
+          <input type="checkbox" style="margin-left:10px"> Rekomendasi
+        </div>
+      </div>
+
+
+    </div>
+
+    <div class="form-actions">
+      <button class="btn" onclick="showPage('product')">Kembali</button>
+      <button class="btn btn-primary" onclick="saveProduct()">
+        Simpan Produk
+      </button>
+    </div>
+
+  </div>
+
+<!-- EDIT PRODUK -->
+<section id="edit-product" class="page">
+
+  <h1>Edit Produk</h1>
+  <p style="margin-bottom:20px;font-weight:500">
+    Dashboard > Produk > Edit Produk
+  </p>
+
+  <!-- INFO PRODUK -->
+  <div class="form-card" style="margin-bottom:24px;background:#fff0f2">
+    <p><b>ID Produk:</b> <span id="editId">PRD-001</span></p>
+    <p><b>Dibuat:</b> <span id="editCreated">12-01-2025</span></p>
+    <p><b>Terakhir Update:</b> <span id="editUpdated">20-01-2025</span></p>
+  </div>
+
+  <!-- FORM EDIT -->
+  <div class="form-card">
+    <div class="form-grid">
+
+      <!-- NAMA -->
+      <div class="form-group">
+        <label>Nama Produk</label>
+        <input id="editName" value="Tiramisu Coklat">
+      </div>
+
+      <!-- KATEGORI -->
+      <div class="form-group">
+        <label>Kategori Produk</label>
+        <select id="editCategory">
+          <option>Kue Ulang Tahun</option>
+          <option>Kue Kering</option>
+          <option>Dessert Box</option>
+        </select>
+      </div>
+
+      <!-- HARGA -->
+      <div class="form-group">
+        <label>Harga (Rp)</label>
+        <input type="number" id="editPrice" value="15000">
+      </div>
+
+      <!-- STOK -->
+      <div class="form-group">
+        <label>Stok Produk</label>
+        <input type="number" id="editStock" value="10">
+        <small style="margin-top:6px;color:#a84259">
+          Perubahan stok akan tercatat
+        </small>
+      </div>
+
+      <!-- DESKRIPSI -->
+      <div class="form-group full">
+        <label>Deskripsi Produk</label>
+        <textarea id="editDesc">Kue lembut dengan coklat premium</textarea>
+      </div>
+
+      <!-- FOTO -->
+      <div class="form-group full">
+        <label>Foto Produk</label>
+        <div style="display:flex;gap:14px;flex-wrap:wrap">
+          <div class="img-thumb">🍰</div>
+          <div class="img-thumb">🍰</div>
+          <label class="img-add">+ Tambah</label>
+        </div>
+      </div>
+
+      <!-- STATUS -->
+      <div class="form-group">
+        <label>Status Produk</label>
+        <div>
+          <input type="radio" name="editStatus" checked> Aktif
+          <input type="radio" name="editStatus" style="margin-left:12px"> Nonaktif
+        </div>
+      </div>
+
+      <!-- LABEL -->
+      <div class="form-group">
+        <label>Label Produk</label>
+        <div>
+          <input type="checkbox" checked> Terlaris
+          <input type="checkbox" style="margin-left:10px"> Rekomendasi
+        </div>
+      </div>
+
+      <!-- VARIAN -->
+      <div class="form-group full">
+        <label>Varian Rasa</label>
+        <div style="display:flex;gap:16px;flex-wrap:wrap">
+          <label><input type="checkbox" checked> Coklat</label>
+          <label><input type="checkbox"> Keju</label>
+          <label><input type="checkbox"> Matcha</label>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ACTION -->
+    <div class="form-actions">
+      <button class="btn" onclick="showPage('product')">Batal</button>
+      <button class="btn btn-primary">Simpan Perubahan</button>
+      <button class="btn btn-danger">Hapus Produk</button>
+    </div>
+
+  </div>
+
+</section>
+
+</section>
+
+
+    <!-- PESANAN -->
+    <section id="order" class="page">
+<h1>Daftar Pesanan</h1>
+  <button class="btn" onclick="openAddOrder()">+ Tambah Pesanan</button>
+<div style="display:flex; justify-content:space-between; margin-bottom:16px">
+  <h1>Daftar Pesanan</h1>
+</div>
+
+
+<table>
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Pelanggan</th>
+      <th>Tanggal</th>
+      <th>Total</th>
+      <th>Pembayaran</th>
+      <th>Status</th>
+      <th>Aksi</th>
+    </tr>
+  </thead>
+  <tbody id="orderTableBody"></tbody>
+</table>
+
+
+
+    </section>
+
+<!-- MODAL DETAIL PESANAN -->
+<div id="orderDetail" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.4); z-index:999;">
+  <div style="background:white; width:600px; margin:80px auto; padding:24px; border-radius:18px">
+
+    <h2 id="detailTitle"></h2>
+
+    <h4>Data Pelanggan</h4>
+    <p id="detailName"></p>
+    <p id="detailAddress"></p>
+    <p id="detailPhone"></p>
+
+    <h4>Produk Dipesan</h4>
+    <table id="detailItems" style="width:100%; margin-bottom:10px"></table>
+
+    <p><b id="detailTotal"></b></p>
+
+    <h4>Status Pesanan</h4>
+    <select class="btn" id="orderStatus" onchange="updateStatus()">
+      <option>Menunggu Pembayaran</option>
+      <option>Pembayaran Diterima</option>
+      <option>Sedang Diproses</option>
+      <option>Dikirim / Siap Diambil</option>
+      <option>Selesai</option>
+    </select>
+
+    <div style="margin-top:20px; display:flex; gap:10px">
+      <button class="btn" onclick="confirmPayment()">Konfirmasi Pembayaran</button>
+      <button class="btn" onclick="markAsDone()" style="background:#a84259;color:white">
+        Tandai Selesai
+      </button>
+      <button class="btn" onclick="closeDetail()">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DETAIL PESANAN BARU-->
+<div id="addOrderModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.4)">
+  <div style="background:white; width:480px; margin:80px auto; padding:24px; border-radius:18px">
+
+    <h2>Tambah Pesanan</h2>
+
+    <input id="addNama" class="btn" placeholder="Nama Pelanggan" style="width:100%;margin-bottom:10px">
+    <input id="addTotal" class="btn" type="number" placeholder="Total Bayar" style="width:100%;margin-bottom:10px">
+
+    <select id="addPayment" class="btn" style="width:100%;margin-bottom:10px">
+      <option>Transfer</option>
+      <option>COD</option>
+    </select>
+
+    <div style="margin-top:20px; display:flex; gap:10px">
+      <button class="btn" onclick="saveOrder()">Simpan</button>
+      <button class="btn" onclick="closeAddOrder()">Batal</button>
+    </div>
+
+  </div>
+</div>
+
+    <!-- PELANGGAN -->
+<section id="customer" class="page">
+  <h1>Kelola Pelanggan</h1>
+
+  <!-- TOP ACTION -->
+  <div class="top-action">
+    <input
+      type="text"
+      id="searchCustomer"
+      class="btn"
+      placeholder="Cari nama / email pelanggan..."
+      style="width:260px"
+      onkeyup="renderCustomerTable()"
+    />
+    <div style="font-weight:500">
+      Pelanggan Loyal: <b id="loyalCount">0</b>
+    </div>
+  </div>
+
+  <!-- TABLE PELANGGAN -->
+  <table>
+    <thead>
+      <tr>
+        <th>Nama</th>
+        <th>Email</th>
+        <th>No HP</th>
+        <th>Jumlah Pesanan</th>
+        <th>Total Transaksi</th>
+        <th>Riwayat Pesanan</th>
+      </tr>
+    </thead>
+    <tbody id="customerTableBody"></tbody>
+  </table>
+</section>
+
+<!-- MODAL DETAIL PELANGGAN -->
+<div id="customerDetailModal"
+     style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.4); z-index:999">
+
+  <div style="background:white; width:620px; margin:70px auto; padding:26px; border-radius:20px">
+
+    <h2 id="custName"></h2>
+
+    <p><b>Email:</b> <span id="custEmail"></span></p>
+    <p><b>No HP:</b> <span id="custPhone"></span></p>
+    <p><b>Alamat:</b> <span id="custAddress"></span></p>
+
+    <h3 style="margin-top:20px">Riwayat Pesanan</h3>
+
+    <table style="margin-top:10px">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Tanggal</th>
+          <th>Total</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="custOrderHistory"></tbody>
+    </table>
+
+    <div style="margin-top:20px; display:flex; gap:10px">
+      <button class="btn" onclick="closeCustomerDetail()">Tutup</button>
+    </div>
+
+  </div>
+</div>
+
+
+    <!-- LAPORAN -->
+    <section id="report" class="page">
+      <h1>Laporan Penjualan Masih Mau sa Ubah total</h1>
+
+      <div class="top-action">
+        <div>
+          <button class="btn" onclick="setReportPeriod('daily')">Harian</button>
+          <button class="btn" onclick="setReportPeriod('weekly')">Mingguan</button>
+          <button class="btn" onclick="setReportPeriod('monthly')">Bulanan</button>
+        </div>
+
+        <!-- FILTER TANGGAL -->
+        <div class="top-action" style="margin-top:20px">
+          <div>
+            <label><b>Pilih Tanggal:</b></label>
+            <input type="date" id="startDate" class="btn">
+            <input type="date" id="endDate" class="btn">
+            <button class="btn" onclick="filterByDate()">Terapkan</button>
+          </div>
+        </div>
+
+        <div>
+          <button class="btn" onclick="exportPDF()">Cetak PDF</button>
+          <button class="btn" onclick="exportExcel()">Unduh Excel</button>
+        </div>
+      </div>
+
+      <select id="reportPeriod" onchange="updatePeriod()">
+        <option value="daily">Harian</option>
+        <option value="weekly">Mingguan</option>
+        <option value="monthly">Bulanan</option>
+        <option value="yearly">Tahunan</option>
+      </select>
+
+      <div class="stats">
+
+
+      <!-- Rata-rata Transaksi -->
+      <div class="stat-card">
+        <h2 id="avgTransaction">Rp 0</h2>
+        <p>Rata-rata Transaksi</p>
+      </div>
+
+      <!-- Total Produk Terjual -->
+      <div class="stat-card">
+        <h2 id="totalProducts">0</h2>
+        <p>Total Produk Terjual</p>
+      </div>
+
+    </div>
+
+
+          <!-- data -->
+      <div class="stats">
+  <div class="stat-card">
+    <h2 id="reportOrders">0</h2>
+    <p>Jumlah Pesanan</p>
+  </div>
+
+  <div class="stat-card">
+    <h2 id="reportRevenue">Rp 0</h2>
+    <p>Total Pendapatan</p>
+  </div>
+
+  <div class="stat-card">
+    <h2 id="topProduct">-</h2>
+    <p>Produk Terlaris</p>
+  </div>
+
+  <div class="stat-card">
+    <h2 id="topPayment">-</h2>
+    <p>Metode Pembayaran Terbanyak</p>
+  </div>
+</div>
+
+    <!-- Grafik LAPORAN -->
+
+    <div class="charts">
+  <div class="chart-box">
+    <h3>Grafik Penjualan</h3>
+    <canvas id="salesReportChart"></canvas>
+  </div>
+
+  <div class="chart-box">
+    <h3>Grafik Produk Terlaris</h3>
+    <canvas id="productReportChart"></canvas>
+  </div>
+</div>
+
+    <!-- PDF -->
+<section id="report" class="page">
+  <div id="printArea">
+
+    <h1>Laporan Penjualan</h1>
+    <p><b>Periode:</b> <span id="printPeriod">Harian</span></p>
+
+    <!-- DATA RINGKAS -->
+    <div class="stats">
+      <div class="stat-card">
+        <h2 id="reportOrders">0</h2>
+        <p>Jumlah Pesanan</p>
+      </div>
+      <div class="stat-card">
+        <h2 id="reportRevenue">Rp 0</h2>
+        <p>Total Pendapatan</p>
+      </div>
+      <div class="stat-card">
+        <h2 id="topProduct">-</h2>
+        <p>Produk Terlaris</p>
+      </div>
+      <div class="stat-card">
+        <h2 id="topPayment">-</h2>
+        <p>Pembayaran Terbanyak</p>
+      </div>
+    </div>
+
+    <!-- GRAFIK -->
+    <div class="charts">
+      <div class="chart-box">
+        <h3>Grafik Penjualan</h3>
+        <canvas id="salesReportChart"></canvas>
+      </div>
+      <div class="chart-box">
+        <h3>Grafik Produk Terlaris</h3>
+        <canvas id="productReportChart"></canvas>
+      </div>
+    </div>
+
+  </div>
+
+      <h3 style="margin-top:30px">Tabel Penjualan Berdasarkan Waktu</h3>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Tanggal</th>
+            <th>Jumlah Pesanan</th>
+            <th>Total Pendapatan</th>
+          </tr>
+        </thead>
+        <tbody id="timeReportTable"></tbody>
+      </table>
+
+<canvas id="categoryPieChart"></canvas>
+<canvas id="categoryBarChart"></canvas>
+
+
+</section>
+
+
+<script>
+
+const dashboardOrders = [
+  {
+    id: 'ORD001',
+    nama: 'Ani',
+    produk: 'Tiramisu',
+    total: 'Rp 45.000',
+    alamat: 'Jl. Mawar No. 10',
+    hp: '081234567890',
+    status: 'Selesai'
+  },
+  {
+    id: 'ORD002',
+    nama: 'Siti',
+    produk: 'Mochi',
+    total: 'Rp 25.000',
+    alamat: 'Jl. Melati No. 5',
+    hp: '081234567891',
+    status: 'Diproses'
+  },
+  {
+    id: 'ORD003',
+    nama: 'Rina',
+    produk: 'Cookies',
+    total: 'Rp 15.000',
+    alamat: 'Jl. Kenanga No. 2',
+    hp: '081234567892',
+    status: 'Menunggu'
+  }
+];
+
+
+let orderData = [
+  {
+    id: 'ORD001',
+    name: 'Ani',
+    address: 'Jl. Mawar No. 10',
+    phone: '081234567890',
+    tanggal: '10/01/2025',
+    total: 45000,
+    pembayaran: 'Transfer',
+    status: 'Selesai',
+    items: [
+      { product: 'Tiramisu', qty: 1, price: 45000 }
+    ]
+  },
+  {
+    id: 'ORD002',
+    name: 'Siti',
+    address: 'Jl. Melati No. 5',
+    phone: '081234567891',
+    tanggal: '11/01/2025',
+    total: 25000,
+    pembayaran: 'COD',
+    status: 'Sedang Diproses',
+    items: [
+      { product: 'Mochi', qty: 5, price: 5000 }
+    ]
+  }
+];
+
+
+
+/* ================= DATA PELANGGAN BARU ================= */
+const customersData = [
+  {
+    name: 'Ani',
+    email: 'ani@mail.com',
+    phone: '081234567890',
+    address: 'Jl. Mawar No. 10',
+    orders: [
+      {id:'ORD001', date:'10/01/2025', total:45000, status:'Selesai'},
+      {id:'ORD004', date:'15/01/2025', total:30000, status:'Selesai'}
+    ]
+  },
+  {
+    name: 'Siti',
+    email: 'siti@mail.com',
+    phone: '081234567891',
+    address: 'Jl. Melati No. 5',
+    orders: [
+      {id:'ORD002', date:'11/01/2025', total:25000, status:'Diproses'}
+    ]
+  },
+  {
+    name: 'Adi',
+    email: 'adi@mail.com',
+    phone: '081234567892',
+    address: 'Jl. Anggrek No. 7',
+    orders: [
+      {id:'ORD003', date:'12/01/2025', total:15000, status:'Selesai'},
+      {id:'ORD005', date:'20/01/2025', total:50000, status:'Selesai'}
+    ]
+  }
+];
+
+
+let customers = [
+  {name:'Ani', email:'ani@mail.com', phone:'081234567890', total:5},
+  {name:'Siti', email:'siti@mail.com', phone:'081234567891', total:2},
+  {name:'Adi', email:'adi@mail.com', phone:'081234567892', total:10}
+];
+
+/* ================= NAV ================= */
+const menuItems = document.querySelectorAll('.menu li');
+const pages = document.querySelectorAll('.page');
+
+function showPage(id){
+  pages.forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  menuItems.forEach(m=>m.classList.remove('active'));
+  document.querySelector(`[data-page="${id}"]`).classList.add('active');
+}
+menuItems.forEach(item=>{
+  item.onclick=()=>showPage(item.dataset.page);
+});
+
+
+/* ===== GRAFIK PENJUALAN HARIAN ===== */
+const dailySalesChart = new Chart(
+  document.getElementById('dailySalesChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Sen','Sel','Rab','Kam','Jum','Sab','Min'],
+    datasets: [{
+      label: 'Jumlah Pesanan',
+      data: [5, 8, 6, 10, 12, 9, 7],
+      backgroundColor: 'rgba(168,66,89,0.65)'
+    }]
+  }
+});
+
+/* ===== GRAFIK PENJUALAN BULANAN ===== */
+const monthlySalesChart = new Chart(
+  document.getElementById('monthlySalesChart'), {
+  type: 'line',
+  data: {
+    labels: ['Jan','Feb','Mar','Apr','Mei','Jun'],
+    datasets: [{
+      label: 'Total Pendapatan (Juta)',
+      data: [5, 6.5, 7, 8, 9.2, 12.5],
+      borderColor: '#a84259',
+      backgroundColor: 'rgba(168,66,89,0.25)',
+      fill: true,
+      tension: 0.4
+    }]
+  }
+});
+
+
+function renderCustomerTable(){
+  const keyword = document
+    .getElementById('searchCustomer')
+    .value
+    .trim()
+    .toLowerCase();
+
+  const tbody = document.getElementById('customerTableBody');
+  tbody.innerHTML = '';
+
+  customersData
+    .filter(c =>
+      c.name.toLowerCase().startsWith(keyword) ||
+      c.email.toLowerCase().startsWith(keyword)
+    )
+    .forEach((c, i) => {
+      const totalTransaksi = c.orders.reduce((a,b)=>a+b.total,0);
+
+      tbody.innerHTML += `
+        <tr>
+          <td>${c.name}</td>
+          <td>${c.email}</td>
+          <td>${c.phone}</td>
+          <td>${c.orders.length}</td>
+          <td>Rp ${totalTransaksi.toLocaleString()}</td>
+          <td>
+            <button class="btn" onclick="openCustomerDetail(${i})">
+              Lihat
+            </button>
+          </td>
+        </tr>
+      `;
+    });
+}
+
+
+renderCustomerTable();
+
+function openCustomerDetail(index){
+  const c = customersData[index];
+
+  document.getElementById('custName').innerText = c.name;
+  document.getElementById('custEmail').innerText = c.email;
+  document.getElementById('custPhone').innerText = c.phone;
+  document.getElementById('custAddress').innerText = c.address;
+
+  document.getElementById('custOrderHistory').innerHTML =
+    c.orders.map(o => `
+      <tr>
+        <td>${o.id}</td>
+        <td>${o.date}</td>
+        <td>Rp ${o.total.toLocaleString()}</td>
+        <td>${o.status}</td>
+      </tr>
+    `).join('');
+
+  document.getElementById('customerDetailModal').style.display = 'block';
+}
+
+function closeCustomerDetail(){
+  document.getElementById('customerDetailModal').style.display = 'none';
+}
+
+function openDetail(){
+  document.getElementById('orderDetail').style.display = 'block';
+}
+
+function closeDetail(){
+  document.getElementById('orderDetail').style.display = 'none';
+}
+
+function openDetail(index){
+  activeOrderIndex = index;
+  const order = orderData[index];
+
+  document.getElementById('detailTitle').innerText =
+    `Detail Pesanan #${order.id}`;
+
+  document.getElementById('detailName').innerText =
+    `Nama: ${order.name}`;
+
+  document.getElementById('detailAddress').innerText =
+    `Alamat: ${order.address}`;
+
+  document.getElementById('detailPhone').innerText =
+    `No HP: ${order.phone}`;
+
+  document.getElementById('detailTotal').innerText =
+    `Total Bayar: Rp ${order.total.toLocaleString()}`;
+
+  document.getElementById('orderStatus').value = order.status;
+
+  let html = `
+    <tr>
+      <th>Produk</th>
+      <th>Qty</th>
+      <th>Subtotal</th>
+    </tr>
+  `;
+
+  order.items.forEach(item => {
+    html += `
+      <tr>
+        <td>${item.product}</td>
+        <td>${item.qty}</td>
+        <td>Rp ${(item.qty * item.price).toLocaleString()}</td>
+      </tr>
+    `;
+  });
+
+  document.getElementById('detailItems').innerHTML = html;
+  document.getElementById('orderDetail').style.display = 'block';
+}
+
+function closeDetail(){
+  document.getElementById('orderDetail').style.display = 'none';
+}
+
+function updateStatus(){
+  orderData[activeOrderIndex].status =
+    document.getElementById('orderStatus').value;
+}
+
+function confirmPayment(){
+  orderData[activeOrderIndex].status = 'Pembayaran Diterima';
+  document.getElementById('orderStatus').value = 'Pembayaran Diterima';
+  updateOrderTable();
+  alert('Pembayaran berhasil dikonfirmasi');
+}
+
+function markAsDone(){
+  orderData[activeOrderIndex].status = 'Selesai';
+  document.getElementById('orderStatus').value = 'Selesai';
+  updateOrderTable();
+  alert('Pesanan ditandai selesai');
+}
+
+function updateOrderTable(){
+  let html = '';
+  orderData.forEach((o, i) => {
+    html += `
+      <tr>
+        <td>#${o.id}</td>
+        <td>${o.name}</td>
+        <td>${o.status}</td>
+        <td>
+          <button class="btn" onclick="openDetail(${i})">Detail</button>
+        </td>
+      </tr>
+    `;
+  });
+  document.getElementById('orderTableBody').innerHTML = html;
+}
+
+updateOrderTable(); // panggil pertama kali
+
+function openDashboardDetail(index){
+  const o = dashboardOrders[index];
+
+  document.getElementById('dashTitle').innerText = 'Detail Pesanan #' + o.id;
+  document.getElementById('dashNama').innerText = o.nama;
+  document.getElementById('dashAlamat').innerText = o.alamat;
+  document.getElementById('dashHp').innerText = o.hp;
+  document.getElementById('dashProduk').innerText = o.produk;
+  document.getElementById('dashTotal').innerText = o.total;
+  document.getElementById('dashStatus').innerText = o.status;
+
+  document.getElementById('dashboardDetail').style.display = 'block';
+}
+
+function closeDashboardDetail(){
+  document.getElementById('dashboardDetail').style.display = 'none';
+}
+
+function goToOrder(){
+  closeDashboardDetail();
+  showPage('order');
+}
+
+function renderOrderTable(){
+  let html = '';
+  orderData.forEach((o, i) => {
+    html += `
+      <tr>
+        <td>#${o.id}</td>
+        <td>${o.name}</td>
+        <td>${o.tanggal}</td>
+        <td>Rp ${o.total.toLocaleString()}</td>
+        <td>${o.pembayaran}</td>
+        <td>${o.status}</td>
+        <td>
+          <button class="btn" onclick="openDetail(${i})">Detail</button>
+        </td>
+      </tr>
+    `;
+  });
+  document.getElementById('orderTableBody').innerHTML = html;
+}
+
+renderOrderTable();
+
+function openAddOrder(){
+  // pastikan halaman pesanan aktif
+  showPage('order');
+
+  // tunggu render page selesai, baru buka modal
+  setTimeout(() => {
+    document.getElementById('addOrderModal').style.display = 'block';
+  }, 0);
+}
+
+
+function closeAddOrder(){
+  document.getElementById('addOrderModal').style.display = 'none';
+}
+
+function saveOrder(){
+  const nama = document.getElementById('addNama').value;
+  const total = document.getElementById('addTotal').value;
+  const pay = document.getElementById('addPayment').value;
+
+  if(!nama || !total){
+    alert('Lengkapi data!');
+    return;
+  }
+
+  orderData.push({
+    id: 'ORD' + (orderData.length + 1).toString().padStart(3,'0'),
+    nama,
+    tanggal: new Date().toLocaleDateString('id-ID'),
+    total: Number(total),
+    pembayaran: pay,
+    status: 'Menunggu Pembayaran'
+  });
+
+  renderOrderTable();
+  closeAddOrder();
+}
+
+
+function exportPDF(){
+  alert('Laporan berhasil dicetak ke PDF');
+}
+
+function exportExcel(){
+  alert('Laporan berhasil diunduh ke Excel');
+}
+
+// laporan
+const reportData = {
+  daily: {
+    sales: {
+      labels: ['Sen', 'Sel', 'Rab', 'Kam', 'Jum'],
+      data: [5, 8, 6, 10, 7]
+    },
+    products: {
+      labels: ['Tiramisu', 'Mochi', 'Cookies'],
+      data: [12, 7, 4]
+    }
+  },
+
+  weekly: {
+    sales: {
+      labels: ['Minggu 1', 'Minggu 2', 'Minggu 3', 'Minggu 4'],
+      data: [40, 55, 60, 45]
+    },
+    products: {
+      labels: ['Tiramisu', 'Mochi', 'Cookies'],
+      data: [50, 38, 22]
+    }
+  },
+
+  monthly: {
+    sales: {
+      labels: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun'],
+      data: [120, 150, 170, 200, 230, 260]
+    },
+    products: {
+      labels: ['Tiramisu', 'Mochi', 'Cookies'],
+      data: [180, 140, 95]
+    }
+  }
+};
+
+// grafik penjualan
+const salesChart = new Chart(
+  document.getElementById('salesReportChart'),
+  {
+    type: 'line',
+    data: {
+      labels: [],
+      datasets: [{
+        label: 'Jumlah Pesanan',
+        data: [],
+        borderColor: '#a84259',
+        backgroundColor: 'rgba(168,66,89,0.25)',
+        fill: true,
+        tension: 0.4
+      }]
+    }
+  }
+);
+
+// terlaris
+const productChart = new Chart(
+  document.getElementById('productReportChart'),
+  {
+    type: 'bar',
+    data: {
+      labels: [],
+      datasets: [{
+        label: 'Produk Terjual',
+        data: [],
+        backgroundColor: 'rgba(168,66,89,0.65)'
+      }]
+    }
+  }
+);
+
+function setReportPeriod(period){
+
+  /* ================= DATA ANGKA ================= */
+  if(period === 'daily'){
+    document.getElementById('reportOrders').innerText = 8;
+    document.getElementById('reportRevenue').innerText = 'Rp 350.000';
+    document.getElementById('topProduct').innerText = 'Tiramisu';
+    document.getElementById('topPayment').innerText = 'Transfer';
+    document.getElementById('printPeriod').innerText = 'Harian';
+  }
+
+  if(period === 'weekly'){
+    document.getElementById('reportOrders').innerText = 42;
+    document.getElementById('reportRevenue').innerText = 'Rp 2.100.000';
+    document.getElementById('topProduct').innerText = 'Mochi';
+    document.getElementById('topPayment').innerText = 'COD';
+    document.getElementById('printPeriod').innerText = 'Mingguan';
+  }
+
+  if(period === 'monthly'){
+    document.getElementById('reportOrders').innerText = 180;
+    document.getElementById('reportRevenue').innerText = 'Rp 12.500.000';
+    document.getElementById('topProduct').innerText = 'Cookies';
+    document.getElementById('topPayment').innerText = 'Transfer';
+    document.getElementById('printPeriod').innerText = 'Bulanan';
+  }
+
+  /* ================= DATA GRAFIK ================= */
+  const data = reportData[period];
+
+  // Grafik Penjualan
+  salesChart.data.labels = data.sales.labels;
+  salesChart.data.datasets[0].data = data.sales.data;
+  salesChart.update();
+
+  // Grafik Produk Terlaris
+  productChart.data.labels = data.products.labels;
+  productChart.data.datasets[0].data = data.products.data;
+  productChart.update();
+}
+
+document.getElementById('printPeriod').innerText =
+  period === 'daily' ? 'Harian' :
+  period === 'weekly' ? 'Mingguan' : 'Bulanan';
+
+function saveProduct(){
+  const name = document.getElementById('pName').value;
+  const cat = document.getElementById('pCategory').value;
+  const price = document.getElementById('pPrice').value;
+  const stock = document.getElementById('pStock').value;
+
+  const variants = Array.from(
+    document.querySelectorAll('input[name="variant"]:checked')
+  ).map(v => v.value);
+
+  if(!name || !cat || !price || !stock){
+    alert('❌ Lengkapi semua data produk!');
+    return;
+  }
+
+  if(variants.length === 0){
+    alert('❌ Pilih minimal satu varian rasa!');
+    return;
+  }
+
+  addProductToTable(name, cat, price, stock, variants);
+  alert('✅ Produk berhasil ditambahkan');
+
+  // reset form
+  document.querySelectorAll('#add-product input, #add-product textarea')
+    .forEach(i => i.value = '');
+  document
+    .querySelectorAll('input[name="variant"]')
+    .forEach(c => c.checked = false);
+
+  showPage('product');
+}
+
+function addProductToTable(name, cat, price, stock, variants){
+  const table = document.querySelector('#product table');
+
+  const row = table.insertRow(-1);
+  row.innerHTML = `
+    <td>${name}</td>
+    <td>${cat}</td>
+    <td>Rp ${Number(price).toLocaleString()}</td>
+    <td>${stock}</td>
+    <td>${variants.join(', ')}</td>
+    <td class="status ready">Aktif</td>
+    <td>
+      
+      <button class="btn-edit" onclick="editProduct(1)">Edit</button>
+
+      <button class="btn">Nonaktif</button>
+    </td>
+  `;
+}
+
+let products = [
+  {
+    id: 'PRD-001',
+    name: 'Tiramisu',
+    category: 'Kue Ulang Tahun',
+    price: 15000,
+    stock: 10,
+    desc: 'Kue lembut rasa tiramisu',
+    variants: ['Coklat', 'Keju'],
+    status: 'Aktif'
+  },
+  {
+    id: 'PRD-002',
+    name: 'Mochi',
+    category: 'Kue Kering',
+    price: 5000,
+    stock: 20,
+    desc: 'Mochi kenyal',
+    variants: ['Matcha'],
+    status: 'Aktif'
+  }
+];
+
+let activeProductIndex = null;
+
+function openEditProduct(index){
+  activeProductIndex = index;
+  const p = products[index];
+
+  document.getElementById('editId').innerText = p.id;
+  document.getElementById('editName').value = p.name;
+  document.getElementById('editCategory').value = p.category;
+  document.getElementById('editPrice').value = p.price;
+  document.getElementById('editStock').value = p.stock;
+  document.getElementById('editDesc').value = p.desc;
+
+  // status
+  document.querySelectorAll('input[name="editStatus"]')
+    .forEach(r => r.checked = r.nextSibling.textContent.trim() === p.status);
+
+  // varian
+  document.querySelectorAll('#edit-product input[type="checkbox"]')
+    .forEach(c => c.checked = p.variants.includes(c.parentNode.textContent.trim()));
+
+  showPage('edit-product');
+}
+
+
+function renderProductTable(){
+  const tbody = document.querySelector('#product table tbody') || document.querySelector('#product table');
+
+  tbody.innerHTML = `
+    <tr>
+      <th>Nama Produk</th>
+      <th>Kategori</th>
+      <th>Harga</th>
+      <th>Stok</th>
+      <th>Varian Rasa</th>
+      <th>Status</th>
+      <th>Aksi</th>
+    </tr>
+  `;
+
+  products.forEach((p, i) => {
+    tbody.innerHTML += `
+      <tr>
+        <td>${p.name}</td>
+        <td>${p.category}</td>
+        <td>Rp ${p.price.toLocaleString()}</td>
+        <td>${p.stock}</td>
+        <td>${p.variants.join(', ')}</td>
+        <td class="status ready">${p.status}</td>
+        <td>
+          <button class="btn" onclick="openEditProduct(${i})">Edit</button>
+        </td>
+      </tr>
+    `;
+  });
+}
+
+function saveEditProduct(){
+  if(activeProductIndex === null) return;
+
+  const variants = Array.from(
+    document.querySelectorAll('#edit-product input[type="checkbox"]:checked')
+  ).map(v => v.parentNode.textContent.trim());
+
+  products[activeProductIndex] = {
+    ...products[activeProductIndex],
+    name: document.getElementById('editName').value,
+    category: document.getElementById('editCategory').value,
+    price: Number(document.getElementById('editPrice').value),
+    stock: Number(document.getElementById('editStock').value),
+    desc: document.getElementById('editDesc').value,
+    variants
+  };
+
+  alert('✅ Produk berhasil diperbarui');
+
+  renderProductTable();
+  showPage('product');
+}
+
+
+renderProductTable();
+
+function updatePeriod(){
+  const period = document.getElementById('reportPeriod').value;
+  console.log("Periode laporan:", period);
+  // nanti bisa dipakai untuk filter backend
+}
+
+function updateSummary(data){
+  let revenue = 0;
+  let orders = data.length;
+  let products = 0;
+
+  data.forEach(d=>{
+    revenue += d.total;
+    products += d.items;
+  });
+
+  document.getElementById('totalProducts').innerText = products;
+  document.getElementById('avgTransaction').innerText =
+    orders ? 'Rp ' + Math.round(revenue/orders).toLocaleString() : 'Rp 0';
+}
+
+function renderCategoryReport(data){
+  const categoryData = {};
+
+  data.forEach(d=>{
+    d.itemsDetail.forEach(i=>{
+      categoryData[i.category] =
+        (categoryData[i.category] || 0) + i.qty;
+    });
+  });
+
+  categoryPieChart.data.labels = Object.keys(categoryData);
+  categoryPieChart.data.datasets[0].data = Object.values(categoryData);
+  categoryPieChart.update();
+
+  categoryBarChart.data.labels = Object.keys(categoryData);
+  categoryBarChart.data.datasets[0].data = Object.values(categoryData);
+  categoryBarChart.update();
+}
+
+function getTopAndLowProducts(products){
+  const sorted = [...products].sort((a,b)=>b.sold - a.sold);
+
+  const topProducts = sorted.slice(0,3);
+  const lowProducts = sorted.slice(-3);
+
+  return { topProducts, lowProducts };
+}
+
+function stockStatus(stock, sold){
+  const remain = stock - sold;
+  if(remain <= 5) return "🔴 Hampir Habis";
+  if(sold === 0) return "⚠️ Tidak Bergerak";
+  return "🟢 Aman";
+}
+
+function loyalCustomers(customers){
+  return customers.filter(c=>c.orders >= 5);
+}
+
+function renderPaymentReport(data){
+  const payment = {};
+
+  data.forEach(d=>{
+    payment[d.method] = (payment[d.method] || 0) + d.total;
+  });
+
+  paymentChart.data.labels = Object.keys(payment);
+  paymentChart.data.datasets[0].data = Object.values(payment);
+  paymentChart.update();
+}
+
+function salesByDay(data){
+  const days = {};
+  data.forEach(d=>{
+    const day = new Date(d.date).toLocaleDateString('id-ID',{weekday:'long'});
+    days[day] = (days[day]||0) + d.total;
+  });
+  console.log(days);
+}
+
+/* ================= LAPORAN BERDASARKAN TANGGAL ================= */
+
+function filterByDate(){
+  const start = document.getElementById('startDate').value;
+  const end   = document.getElementById('endDate').value;
+
+  if(!start || !end){
+    alert('Pilih rentang tanggal dulu');
+    return;
+  }
+
+  const filtered = orderData.filter(o => {
+    const orderDate = new Date(o.tanggal.split('/').reverse().join('-'));
+    return orderDate >= new Date(start) && orderDate <= new Date(end);
+  });
+
+  renderTimeReport(filtered);
+}
+
+/* ===== RENDER TABEL + GRAFIK ===== */
+function renderTimeReport(data){
+  const table = document.getElementById('timeReportTable');
+  table.innerHTML = '';
+
+  const dailyMap = {};
+
+  data.forEach(o=>{
+    if(!dailyMap[o.tanggal]){
+      dailyMap[o.tanggal] = { count:0, total:0 };
+    }
+    dailyMap[o.tanggal].count++;
+    dailyMap[o.tanggal].total += o.total;
+  });
+
+  const labels = [];
+  const values = [];
+
+  Object.keys(dailyMap).forEach(date=>{
+    table.innerHTML += `
+      <tr>
+        <td>${date}</td>
+        <td>${dailyMap[date].count}</td>
+        <td>Rp ${dailyMap[date].total.toLocaleString()}</td>
+      </tr>
+    `;
+    labels.push(date);
+    values.push(dailyMap[date].total);
+  });
+
+  /* UPDATE GRAFIK */
+  salesChart.data.labels = labels;
+  salesChart.data.datasets[0].data = values;
+  salesChart.update();
+}
+
+</script>
+
+
+</body>
+</html>
