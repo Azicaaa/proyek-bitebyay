@@ -113,11 +113,12 @@ const modalDesc = modalMenu.querySelector(".deskripsi p");
 const modalPrice = modalMenu.querySelector(".deskripsi h4");
 const modalAddCart = modalMenu.querySelector(".cart-modal");
 
-const detailMenu = document.querySelectorAll(".detail-menu");
+document.addEventListener("click", (e) => {
+  const item = e.target.closest(".detail-menu");
 
-detailMenu.forEach((item) => {
-  item.addEventListener("click", (e) => {
-    e.preventDefault();
+  if (!item) return;
+
+  e.preventDefault();
 
     // ambil data dari produk yang diklik
     const name = item.dataset.name;
@@ -138,7 +139,7 @@ detailMenu.forEach((item) => {
 
     modalMenu.style.display = "block";
   });
-});
+
 
 // close modal
 modalClose.addEventListener("click", (e) => {
@@ -212,8 +213,7 @@ function updateStars(stars, rating) {
 }
 
 // ================= CART FUNCTION =================
-const cartCount = document.getElementById("cart-count");
-const addToCartBtns = document.querySelectorAll(".cart-menu");
+const cartCount = document.getElementById("cart-count"); 
 
 let cartItems = [];
 
@@ -291,11 +291,14 @@ if (cartBody) {
 }
 
 // ADD TO CART
-addToCartBtns.forEach((btn) => {
-  btn.addEventListener("click", (e) => {
-    e.preventDefault();
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest(".cart-menu");
 
-    const { name, price, img } = btn.dataset;
+  if (!btn) return;
+
+  e.preventDefault();
+
+  const { name, price, img } = btn.dataset;
     const existing = cartItems.find((item) => item.name === name);
 
     if (existing) {
@@ -310,7 +313,7 @@ addToCartBtns.forEach((btn) => {
     }
 
     renderCart();
-  });
+  
 });
 
 // DELETE ITEM
@@ -356,7 +359,7 @@ function getFavoriteCategory() {
 }
 
 function getRecommendedProducts(favCategory) {
-  const products = document.querySelectorAll(".card");
+  const products = document.querySelectorAll("#menu .card");
   let result = [];
 
   products.forEach((card) => {
@@ -398,14 +401,19 @@ function saveUserPreference(categories) {
   localStorage.setItem("userPrefs", JSON.stringify(prefs));
 }
 
-document.querySelectorAll(".cart-menu").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    const card = btn.closest(".card");
-    const categories = card.dataset.category.split(",");
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest(".cart-menu");
 
-    saveUserPreference(categories);
-    renderRecommendations();
-  });
+  if (!btn) return;
+
+  const card = btn.closest(".card");
+
+  if (!card) return;
+
+  const categories = card.dataset.category.split(",");
+
+  saveUserPreference(categories);
+  renderRecommendations();
 });
 
 const orderModal = document.getElementById("order-modal");
