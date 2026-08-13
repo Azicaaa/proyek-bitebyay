@@ -324,33 +324,6 @@ cart.addEventListener("click", (e) => {
   }
 });
 
-cart.addEventListener("click", (e) => {
-  if (e.target.id === "checkout-btn") {
-    checkout();
-  }
-});
-
-function checkout() {
-  if (cartItems.length === 0) {
-    alert("Keranjang masih kosong!");
-    return;
-  }
-
-  let summary = "RINGKASAN PESANAN:\n\n";
-  let total = 0;
-
-  cartItems.forEach((item, index) => {
-    summary += `${index + 1}. ${item.name}\n`;
-    summary += `   ${item.qty} x ${formatRupiah(item.price)}\n\n`;
-    total += item.qty * item.price;
-  });
-
-  summary += `Total: ${formatRupiah(total)}\n\n`;
-  summary += "Checkout backend akan segera hadir.";
-
-  alert(summary);
-}
-
 function getFavoriteCategory() {
   const prefs = JSON.parse(localStorage.getItem("userPrefs"));
   if (!prefs) return null;
