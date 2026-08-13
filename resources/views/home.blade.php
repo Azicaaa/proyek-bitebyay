@@ -102,6 +102,7 @@
     <h2>Menu Delicious Kami</h2>
 
       <div class="galeri">
+        
 
         @foreach ($products as $product)
 
@@ -110,6 +111,7 @@
                 <img src="{{ asset('img/' . $product->image) }}"
                     alt="{{ $product->name }}"
                     class="detail-menu"
+                    data-id="{{ $product->id }}"
                     data-name="{{ $product->name }}"
                     data-price="{{ $product->price }}"
                     data-img="{{ asset('img/' . $product->image) }}"
